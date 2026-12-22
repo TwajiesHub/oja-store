@@ -55,7 +55,9 @@ the same change.
    twice, create duplicates or send two emails.
 5. Check the **amount and currency** Paystack reports against the order total
    before marking it paid.
-6. Use **Paystack test keys only**. Never put live keys in any environment.
+6. Use **Paystack test keys** everywhere. A live key only ever goes in Vercel's
+   Production environment, and only at seller milestone 8 (go-live). The server
+   ignores a live key on any other deployment (`config.usable_paystack_key`).
 
 ### Secrets and security
 7. **Nothing secret ever gets a `VITE_` prefix.** Anything prefixed `VITE_` is

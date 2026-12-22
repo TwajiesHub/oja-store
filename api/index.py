@@ -12,6 +12,19 @@ from api.me import router as me_router
 from api.models import Brand
 from api.orders import router as orders_router
 from api.paystack import router as paystack_router
+from api.visibility import demo_brands_status
+
+
+def setup_report() -> dict:
+    """How this deployment is set up, so a preview can be checked by opening /api/health.
+
+    Only names a mode ("test", "live", "off", "hidden"), never a key or address.
+    """
+    return {
+        "environment": config.VERCEL_ENV or "local",
+        "payments": config.paystack_mode(config.PAYSTACK_SECRET_KEY),
+        "demo_brands": demo_brands_status(),
+    }
 
 
 def health(response: Response, session: Session = Depends(get_session)) -> dict:
@@ -19,7 +32,7 @@ def health(response: Response, session: Session = Depends(get_session)) -> dict:
         session.exec(text("SELECT 1"))
     except SQLAlchemyError:
         response.status_code = 503
-        return {"ok": False, "database": False, "brands": None}
+        return {"ok": False, "database": False, "brands": None, **setup_report()}
 
     try:
         brands = session.exec(select(func.count()).select_from(Brand)).one()
@@ -27,7 +40,7 @@ def health(response: Response, session: Session = Depends(get_session)) -> dict:
         # The database is up but the tables aren't created yet.
         session.rollback()
         brands = None
-    return {"ok": True, "database": True, "brands": brands}
+    return {"ok": True, "database": True, "brands": brands, **setup_report()}
 
 
 def create_app(public_docs: bool) -> FastAPI:

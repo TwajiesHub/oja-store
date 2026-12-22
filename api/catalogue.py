@@ -11,6 +11,7 @@ from api.schemas import (
     BrandDetail, BrandKit, BrandOut, CategoryOut, EditDetail, EditItemOut, EditSummary, EditTag,
     ProductCard, ProductDetail, VariantOut,
 )
+from api.visibility import brand_on_sale
 
 router = APIRouter(prefix="/api")
 
@@ -92,7 +93,7 @@ def active_products(session: Session, brand_slug: str | None = None, category_sl
                     featured: bool | None = None) -> list[Product]:
     query = (select(Product).join(Brand, Brand.id == Product.brand_id)
              .join(Category, Category.id == Product.category_id)
-             .where(Product.is_active, Brand.is_active))
+             .where(Product.is_active, brand_on_sale()))
     if brand_slug:
         query = query.where(Brand.slug == brand_slug)
     if category_slug:
@@ -115,8 +116,18 @@ def edit_tags_for_product(session: Session, product_id: int) -> list[EditTag]:
     return [EditTag(slug=e.slug, title=e.title, accent=e.accent, accent_text=e.accent_text) for e in edits]
 
 
+def edit_items_on_sale(session: Session, edit_id: int) -> list[EditItem]:
+    """An edit's items whose brand is on sale, in order. Hidden brands drop out of edits too."""
+    return list(session.exec(
+        select(EditItem).join(Product, Product.id == EditItem.product_id)
+        .join(Brand, Brand.id == Product.brand_id)
+        .where(EditItem.edit_id == edit_id, brand_on_sale())
+        .order_by(EditItem.position)
+    ).all())
+
+
 def edit_summary(session: Session, edit: Edit) -> EditSummary:
-    count = len(session.exec(select(EditItem).where(EditItem.edit_id == edit.id)).all())
+    count = len(edit_items_on_sale(session, edit.id))
     return EditSummary(id=edit.id, slug=edit.slug, title=edit.title, kicker=edit.kicker,
                        intro=edit.intro, accent=edit.accent, accent_text=edit.accent_text, piece_count=count)
 
@@ -124,12 +135,12 @@ def edit_summary(session: Session, edit: Edit) -> EditSummary:
 @router.get("/brands", response_model=list[BrandOut])
 def list_brands(response: Response, session: Session = Depends(get_session)) -> list[Brand]:
     cached(response)
-    return session.exec(select(Brand).where(Brand.is_active).order_by(Brand.sort_order)).all()
+    return session.exec(select(Brand).where(brand_on_sale()).order_by(Brand.sort_order)).all()
 
 
 @router.get("/brands/{slug}", response_model=BrandDetail)
 def get_brand(slug: str, response: Response, session: Session = Depends(get_session)) -> BrandDetail:
-    brand = session.exec(select(Brand).where(Brand.slug == slug, Brand.is_active)).first()
+    brand = session.exec(select(Brand).where(Brand.slug == slug, brand_on_sale())).first()
     if brand is None:
         raise HTTPException(status_code=404, detail=f"Brand {slug} not found")
     cached(response)
@@ -166,7 +177,7 @@ def list_products(
 def get_product(slug: str, response: Response, session: Session = Depends(get_session)) -> ProductDetail:
     product = session.exec(
         select(Product).join(Brand, Brand.id == Product.brand_id)
-        .where(Product.slug == slug, Product.is_active, Brand.is_active)
+        .where(Product.slug == slug, Product.is_active, brand_on_sale())
     ).first()
     cards = build_cards(session, [product]) if product else []
     if not cards:
@@ -187,16 +198,18 @@ def get_product(slug: str, response: Response, session: Session = Depends(get_se
 def list_edits(response: Response, session: Session = Depends(get_session)) -> list[EditSummary]:
     cached(response)
     edits = session.exec(select(Edit).where(Edit.is_active).order_by(Edit.sort_order)).all()
-    return [edit_summary(session, e) for e in edits]
+    summaries = [edit_summary(session, e) for e in edits]
+    # An edit whose every piece belongs to a hidden brand would be an empty page.
+    return [summary for summary in summaries if summary.piece_count > 0]
 
 
 @router.get("/edits/{slug}", response_model=EditDetail)
 def get_edit(slug: str, response: Response, session: Session = Depends(get_session)) -> EditDetail:
     edit = session.exec(select(Edit).where(Edit.slug == slug, Edit.is_active)).first()
-    if edit is None:
+    rows = edit_items_on_sale(session, edit.id) if edit else []
+    if not rows:
         raise HTTPException(status_code=404, detail=f"Edit {slug} not found")
     cached(response)
-    rows = session.exec(select(EditItem).where(EditItem.edit_id == edit.id).order_by(EditItem.position)).all()
     products = session.exec(select(Product).where(Product.id.in_([r.product_id for r in rows]))).all()
     cards = {c.id: c for c in build_cards(session, list(products))}
     variants_by_product = active_variants(session, [p.id for p in products])
