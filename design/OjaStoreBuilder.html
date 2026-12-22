@@ -70,13 +70,13 @@ input:focus,textarea:focus{border-color:#121110}
 <legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px">Colour</legend>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{accents}}" as="c" hint-placeholder-count="7">
-<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" aria-label="{{c.label}}" style="width: 48px; height: 48px; background: {{c.hex}}; border: 1px solid #CFC8BB; outline: {{c.ring}}; outline-offset: 3px"></button>
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" aria-label="{{c.label}}" style="width: 48px; height: 48px; background: {{c.hex}}; border: 1px solid #CFC8BB; box-shadow: {{c.ring}}"></button>
 </sc-for>
 </div>
 <span style="font-size: 15px; font-weight: 600; margin-top: 8px">Text colour</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{texts}}" as="t" hint-placeholder-count="4">
-<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" aria-label="{{t.label}}" style="width: 48px; height: 48px; background: {{t.hex}}; border: 1px solid #CFC8BB; outline: {{t.ring}}; outline-offset: 3px"></button>
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" aria-label="{{t.label}}" style="width: 48px; height: 48px; background: {{t.hex}}; border: 1px solid #CFC8BB; box-shadow: {{t.ring}}"></button>
 </sc-for>
 </div>
 <div role="status" style="display: flex; align-items: flex-start; gap: 10px; padding: 14px; background: {{checkBg}}; color: {{checkFg}}; font-size: 15px; line-height: 1.45"><span class="mono" style="color: inherit">{{checkLabel}}</span><span>{{checkText}}</span></div>
@@ -86,7 +86,7 @@ input:focus,textarea:focus{border-color:#121110}
 <legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px">Banner photo</legend>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{banners}}" as="b" hint-placeholder-count="3">
-<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" aria-label="{{b.label}}" style="padding: 0; border: none; background: #E4DED2; outline: {{b.ring}}; outline-offset: 3px"><img src="{{b.src}}" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"></button>
+<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" aria-label="{{b.label}}" style="padding: 0; border: none; background: #E4DED2; box-shadow: {{b.ring}}"><img src="{{b.src}}" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"></button>
 </sc-for>
 </div>
 <span class="mono" style="color: #665F56; font-size: 11px">Upload a wide photo, at least 1600 px. Ọjà crops and resizes it.</span>
@@ -98,7 +98,8 @@ input:focus,textarea:focus{border-color:#121110}
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #CFC8BB; padding-top: 24px">
-<button type="button" disabled="{{saveBlocked}}" class="mono" style="min-height: 58px; border: 1px solid #121110; background: {{saveBg}}; color: {{saveFg}}; font-size: 13px; cursor: {{saveCursor}}">{{saveLabel}}</button>
+<button type="button" onClick="{{save}}" disabled="{{saveBlocked}}" class="mono" style="min-height: 58px; border: 1px solid #121110; background: {{saveBg}}; color: {{saveFg}}; font-size: 13px; cursor: {{saveCursor}}">{{saveLabel}}</button>
+<span role="status" class="mono" style="color: #1F6F6B; min-height: 16px">{{savedNote}}</span>
 <span style="font-size: 14px; line-height: 1.5; color: #3A3631">Changes to a live store show straight away. A new name or store link goes to Ọjà for a quick check first.</span>
 </div>
 </form>
@@ -135,7 +136,7 @@ class Component extends DCLogic {
       name: 'Àdùnní',
       tagline: 'Hand-cut adire for everyday',
       story: 'Àdùnní cuts hand-dyed adire into clean shapes you can wear to work and to the party after. Every piece is dyed in small batches, so no two are quite the same.',
-      pairing: 1, accent: 0, text: 0, banner: 0
+      pairing: 1, accent: 0, text: 0, banner: 0, saved: false
     };
   }
   luminance(hex) {
@@ -165,7 +166,8 @@ class Component extends DCLogic {
       ['../public/images/products/aso-oke-gele.webp', 'Folded wine-red aso-oke cloth.']
     ];
     const cased = (text, fn) => (fn === 'upper' ? text.toUpperCase() : fn === 'lower' ? text.toLowerCase() : text);
-    const ring = (on) => (on ? '2px solid #121110' : '2px solid transparent');
+    // A spread ring, not an outline, so the stylesheet's focus outline still shows on every swatch.
+    const ring = (on) => (on ? '0 0 0 3px #F4F1EA, 0 0 0 5px #121110' : 'none');
     const p = PAIRINGS[s.pairing];
     const accent = ACCENTS[s.accent][0];
     const ink = TEXTS[s.text][0];
@@ -178,9 +180,9 @@ class Component extends DCLogic {
     return {
       name: s.name, tagline: s.tagline, story: s.story, slug,
       tagLeft: 48 - s.tagline.length,
-      setName: (e) => this.setState({ name: e.target.value }),
-      setTagline: (e) => this.setState({ tagline: e.target.value }),
-      setStory: (e) => this.setState({ story: e.target.value }),
+      setName: (e) => this.setState({ name: e.target.value, saved: false }),
+      setTagline: (e) => this.setState({ tagline: e.target.value, saved: false }),
+      setStory: (e) => this.setState({ story: e.target.value, saved: false }),
       pairings: PAIRINGS.map((q, i) => ({
         label: q.label, family: q.family, weight: q.weight, tracking: q.tracking,
         sample: cased('Àdùnní', q.caseFn),
@@ -188,11 +190,11 @@ class Component extends DCLogic {
         border: i === s.pairing ? '2px solid #121110' : '1px solid #CFC8BB',
         bg: i === s.pairing ? '#121110' : '#FBFAF6',
         fg: i === s.pairing ? '#F4F1EA' : '#121110',
-        pick: () => this.setState({ pairing: i })
+        pick: () => this.setState({ pairing: i, saved: false })
       })),
-      accents: ACCENTS.map(([hex, label], i) => ({ hex, label: label + ' background', pressed: i === s.accent ? 'true' : 'false', ring: ring(i === s.accent), pick: () => this.setState({ accent: i }) })),
-      texts: TEXTS.map(([hex, label], i) => ({ hex, label: label + ' text', pressed: i === s.text ? 'true' : 'false', ring: ring(i === s.text), pick: () => this.setState({ text: i }) })),
-      banners: BANNERS.map(([src, label], i) => ({ src, label, pressed: i === s.banner ? 'true' : 'false', ring: ring(i === s.banner), pick: () => this.setState({ banner: i }) })),
+      accents: ACCENTS.map(([hex, label], i) => ({ hex, label: label + ' background', pressed: i === s.accent ? 'true' : 'false', ring: ring(i === s.accent), pick: () => this.setState({ accent: i, saved: false }) })),
+      texts: TEXTS.map(([hex, label], i) => ({ hex, label: label + ' text', pressed: i === s.text ? 'true' : 'false', ring: ring(i === s.text), pick: () => this.setState({ text: i, saved: false }) })),
+      banners: BANNERS.map(([src, label], i) => ({ src, label, pressed: i === s.banner ? 'true' : 'false', ring: ring(i === s.banner), pick: () => this.setState({ banner: i, saved: false }) })),
       checkLabel: passes ? 'Easy to read' : 'Hard to read',
       checkText: passes
         ? 'This pair reads well on phones in bright light (contrast ' + ratio.toFixed(1) + ' to 1).'
@@ -205,6 +207,8 @@ class Component extends DCLogic {
       displayName: display, chipName: display, nameSize,
       bannerSrc: BANNERS[s.banner][0], bannerAlt: BANNERS[s.banner][1],
       saveBlocked: !passes,
+      save: () => { if (passes) this.setState({ saved: true }); },
+      savedNote: s.saved ? 'Saved ✓ · your store shows the new look' : '',
       saveLabel: passes ? 'Save changes' : 'Pick a readable pair to save',
       saveBg: passes ? '#121110' : 'transparent',
       saveFg: passes ? '#F4F1EA' : '#665F56',
