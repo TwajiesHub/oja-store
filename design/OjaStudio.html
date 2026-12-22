@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seller studio home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Playfair+Display:ital,wght@1,400&amp;family=JetBrains+Mono:wght@400;500&amp;family=Cormorant+Garamond:wght@500&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F1EA}
+a{color:inherit;text-decoration:none}a:hover{opacity:.75}
+a:focus-visible,button:focus-visible{outline:2px solid #121110;outline-offset:3px}
+button{cursor:pointer}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase}
+.disp{font-family:Archivo,sans-serif;font-weight:800;font-stretch:112%;letter-spacing:-0.04em;line-height:0.92;margin:0}
+.it{font-family:'Playfair Display',serif;font-style:italic;font-weight:400;letter-spacing:-0.01em}
+.wm{font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-0.03em;line-height:1}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F1EA; color: #121110; font-family: Archivo, 'Helvetica Neue', sans-serif; overflow-x: hidden">
+
+<div class="mono" style="background: #E4DED2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 10px clamp(18px, 4vw, 56px); font-size: 11px; border-bottom: 1px solid #CFC8BB">
+<a href="OjaSell.html" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">← Sell on Ọjà</a>
+<span>Mock-up 2 of 3 · Studio home · /studio</span>
+<a href="OjaStoreBuilder.html" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">Next: store builder ↗</a>
+</div>
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px clamp(18px, 4vw, 56px); border-bottom: 1px solid #CFC8BB">
+<div style="display: flex; align-items: center; gap: 14px"><span class="wm" style="font-size: 30px">Ọjà</span><span class="mono" style="color: #665F56">Studio</span></div>
+<div style="display: flex; align-items: center; gap: 14px"><span style="background: #2F3B1F; color: #EDE6D3; padding: 6px 10px; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 16px; letter-spacing: 0.08em">Àdùnní</span><a href="OjaSell.html" class="mono" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">View store ↗</a></div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start">
+<nav aria-label="Studio" style="flex: 1 1 220px; display: flex; flex-wrap: wrap; flex-direction: row; gap: 4px 6px; padding: 24px clamp(18px, 4vw, 56px) 8px; box-sizing: border-box">
+<a href="#home" aria-current="page" style="flex: 1 1 100%; padding: 12px 0; border-bottom: 2px solid #121110; font-weight: 700">Home</a>
+<a href="#orders" style="flex: 1 1 100%; padding: 12px 0; border-bottom: 1px solid #CFC8BB; display: flex; justify-content: space-between"><span>Orders</span><span class="mono">{{toSend}}</span></a>
+<a href="#home" style="flex: 1 1 100%; padding: 12px 0; border-bottom: 1px solid #CFC8BB">Products</a>
+<a href="OjaStoreBuilder.html" style="flex: 1 1 100%; padding: 12px 0; border-bottom: 1px solid #CFC8BB">Store</a>
+<a href="#payouts" style="flex: 1 1 100%; padding: 12px 0; border-bottom: 1px solid #CFC8BB">Payouts</a>
+<a href="#home" style="flex: 1 1 100%; padding: 12px 0; border-bottom: 1px solid #CFC8BB">Settings</a>
+</nav>
+
+<main id="home" style="flex: 999 1 560px; min-width: 0; padding: 24px clamp(18px, 4vw, 56px) 88px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<span class="mono" style="color: #665F56; margin-right: 6px">Mock-up shows</span>
+<button type="button" onClick="{{showLive}}" aria-pressed="{{liveOn}}" class="mono" style="min-height: 44px; padding: 0 16px; border: 1px solid #121110; background: {{liveBg}}; color: {{liveFg}}">A live store</button>
+<button type="button" onClick="{{showNew}}" aria-pressed="{{newOn}}" class="mono" style="min-height: 44px; padding: 0 16px; border: 1px solid #121110; background: {{newBg}}; color: {{newFg}}">A new store</button>
+</div>
+
+<sc-if value="{{isLive}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 40px">
+<h1 class="disp" style="font-size: clamp(44px, 6vw, 80px)">{{headline}} <span class="it">{{headlineTail}}</span></h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+<div style="background: #121110; color: #F4F1EA; padding: 24px; display: flex; flex-direction: column; gap: 28px"><span class="mono" style="color: #B8B2A7">To send</span><span class="disp" style="font-size: clamp(64px, 7vw, 96px)">{{toSend}}</span><span style="font-size: 14px; color: #D9D4CA">Orders paid and waiting for you to pack</span></div>
+<div style="background: #E4DED2; padding: 24px; display: flex; flex-direction: column; gap: 28px"><span class="mono">Sold this week</span><span class="disp" style="font-size: clamp(40px, 4.4vw, 60px)">₦184,000</span><span style="font-size: 14px; color: #3A3631">2 orders · 3 items</span></div>
+<div style="background: #E4DED2; padding: 24px; display: flex; flex-direction: column; gap: 28px"><span class="mono">On the way to your bank</span><span class="disp" style="font-size: clamp(40px, 4.4vw, 60px)">₦181,800</span><span style="font-size: 14px; color: #3A3631">Your 95% plus delivery fees, paid by Paystack</span></div>
+</div>
+
+<section id="orders" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Orders to send</h2><a href="#orders" class="mono" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">All orders</a></div>
+<sc-for list="{{orders}}" as="o" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 0; border-top: 1px solid #CFC8BB">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="color: #665F56">{{o.number}} · {{o.paid}}</span>
+<span style="font-size: 18px; font-weight: 600">{{o.items}}</span>
+<span style="font-size: 15px; color: #3A3631">{{o.buyer}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<span class="mono" style="border: 1px solid #121110; padding: 8px 10px">{{o.status}}</span>
+<sc-if value="{{o.canMove}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{o.move}}" class="mono" style="min-height: 48px; padding: 0 18px; border: none; background: #121110; color: #F4F1EA">{{o.action}}</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section id="payouts" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Payouts on the way</h2><a href="#payouts" class="mono" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">All payouts</a></div>
+<div style="overflow-x: auto; background: #E4DED2">
+<table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px">
+<thead><tr class="mono" style="text-align: left"><th style="padding: 14px 18px; font-weight: 500">Order</th><th style="padding: 14px 18px; font-weight: 500; text-align: right">Items</th><th style="padding: 14px 18px; font-weight: 500; text-align: right">Ọjà 5%</th><th style="padding: 14px 18px; font-weight: 500; text-align: right">Delivery</th><th style="padding: 14px 18px; font-weight: 500; text-align: right">To your bank</th></tr></thead>
+<tbody style="font-family: 'JetBrains Mono', monospace; font-size: 14px">
+<tr style="border-top: 1px solid #CFC8BB"><td style="padding: 14px 18px">OJA-10512</td><td style="padding: 14px 18px; text-align: right">₦95,000</td><td style="padding: 14px 18px; text-align: right">−₦4,750</td><td style="padding: 14px 18px; text-align: right">₦2,500</td><td style="padding: 14px 18px; text-align: right; font-weight: 500">₦92,750</td></tr>
+<tr style="border-top: 1px solid #CFC8BB"><td style="padding: 14px 18px">OJA-10515</td><td style="padding: 14px 18px; text-align: right">₦89,000</td><td style="padding: 14px 18px; text-align: right">−₦4,450</td><td style="padding: 14px 18px; text-align: right">₦4,500</td><td style="padding: 14px 18px; text-align: right; font-weight: 500">₦89,050</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 14px 0 0; font-size: 14px; color: #665F56">Amounts come from Paystack's own record of each split, so they match your bank.</p>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 36px">
+<h1 class="disp" style="font-size: clamp(44px, 6vw, 80px)">You're approved. <span class="it">Now build it.</span></h1>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 16px"><span class="mono">Your store is a draft</span><span class="mono">3 of 5 done</span></div>
+<div role="img" aria-label="3 of 5 steps done" style="height: 10px; background: #E4DED2"><div style="height: 10px; width: 60%; background: #121110"></div></div>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #CFC8BB"><span style="font-size: 18px">Logo</span><span class="mono" style="color: #1F6F6B">Done ✓</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #CFC8BB"><span style="font-size: 18px">Banner photo</span><span class="mono" style="color: #1F6F6B">Done ✓</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #CFC8BB"><span style="font-size: 18px">Brand story</span><span class="mono" style="color: #1F6F6B">Done ✓</span></div>
+<a href="#home" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #CFC8BB"><span style="font-size: 18px; font-weight: 600">Delivery fees for Lagos and other states</span><span class="mono" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">Set fees ↗</span></a>
+<a href="#home" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #CFC8BB; border-bottom: 1px solid #CFC8BB"><span style="font-size: 18px; font-weight: 600">Three products with photos <span class="mono" style="color: #665F56">1 of 3</span></span><span class="mono" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">Add product ↗</span></a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<button type="button" disabled class="mono" style="min-height: 56px; padding: 0 26px; border: 1px solid #8C877B; background: transparent; color: #665F56; cursor: not-allowed">Publish store</button>
+<span style="font-size: 15px; color: #3A3631">Publish opens once all five are done.</span>
+</div>
+<a href="OjaStoreBuilder.html" style="display: flex; justify-content: space-between; align-items: center; background: #121110; color: #F4F1EA; padding: 22px 24px"><span class="mono">Open the store builder</span><span>↗</span></a>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'live', steps: { a: 0, b: 0 } };
+  }
+  renderVals() {
+    const STATUSES = ['New', 'Packed', 'Sent'];
+    const ACTIONS = ['Mark packed', 'Mark sent'];
+    const base = [
+      { id: 'a', number: 'OJA-10512', paid: 'Paid Tue 22 Dec', items: 'Wrap dress (M) × 1', buyer: 'Amina B. · Yaba, Lagos · Lagos delivery' },
+      { id: 'b', number: 'OJA-10515', paid: 'Paid Tue 22 Dec', items: 'Wrap top (S) × 1, Headwrap × 1', buyer: 'Tobi A. · Wuse, Abuja · Other states' }
+    ];
+    const steps = this.state.steps;
+    const orders = base.map((o) => {
+      const step = steps[o.id];
+      return {
+        ...o,
+        status: STATUSES[step],
+        canMove: step < 2,
+        action: ACTIONS[step] || '',
+        move: () => this.setState({ steps: { ...this.state.steps, [o.id]: Math.min(step + 1, 2) } })
+      };
+    });
+    const toSend = orders.filter((o) => o.canMove).length;
+    const live = this.state.view === 'live';
+    return {
+      orders,
+      toSend,
+      headline: toSend === 0 ? 'All sent.' : toSend === 1 ? 'One order' : 'Two orders',
+      headlineTail: toSend === 0 ? 'Nice work.' : 'to send today.',
+      isLive: live,
+      isNew: !live,
+      liveOn: live ? 'true' : 'false',
+      newOn: live ? 'false' : 'true',
+      liveBg: live ? '#121110' : 'transparent',
+      liveFg: live ? '#F4F1EA' : '#121110',
+      newBg: live ? 'transparent' : '#121110',
+      newFg: live ? '#121110' : '#F4F1EA',
+      showLive: () => this.setState({ view: 'live' }),
+      showNew: () => this.setState({ view: 'new' })
+    };
+  }
+}
+</script>
+</body>
+</html>

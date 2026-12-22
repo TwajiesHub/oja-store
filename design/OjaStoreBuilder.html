@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Playfair+Display:ital,wght@1,400&amp;family=JetBrains+Mono:wght@400;500&amp;family=Big+Shoulders+Display:wght@900&amp;family=Cormorant+Garamond:wght@500&amp;family=Fraunces:opsz,wght@9..144,400&amp;family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=DM+Serif+Display&amp;family=Space+Grotesk:wght@600&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F1EA}
+a{color:inherit;text-decoration:none}a:hover{opacity:.75}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #121110;outline-offset:3px}
+button{cursor:pointer}
+input,textarea{box-sizing:border-box;width:100%;background:#FBFAF6;border:1px solid #BDB5A6;font:inherit;font-size:16px;color:#121110;padding:0 14px}
+input{height:50px}textarea{padding:12px 14px;line-height:1.5;resize:vertical}
+input:focus,textarea:focus{border-color:#121110}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase}
+.disp{font-family:Archivo,sans-serif;font-weight:800;font-stretch:112%;letter-spacing:-0.04em;line-height:0.92;margin:0}
+.it{font-family:'Playfair Display',serif;font-style:italic;font-weight:400}
+.wm{font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-0.03em;line-height:1}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F1EA; color: #121110; font-family: Archivo, 'Helvetica Neue', sans-serif; overflow-x: hidden">
+
+<div class="mono" style="background: #E4DED2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 10px clamp(18px, 4vw, 56px); font-size: 11px; border-bottom: 1px solid #CFC8BB">
+<a href="OjaStudio.html" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">← Studio home</a>
+<span>Mock-up 3 of 3 · Store builder · /studio/store</span>
+<a href="OjaSell.html" style="border-bottom: 1.5px solid currentColor; padding-bottom: 2px">Back to start ↗</a>
+</div>
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px clamp(18px, 4vw, 56px); border-bottom: 1px solid #CFC8BB">
+<div style="display: flex; align-items: center; gap: 14px"><a href="OjaStudio.html" class="wm" style="font-size: 30px">Ọjà</a><span class="mono" style="color: #665F56">Studio · Store</span></div>
+<a href="#preview" class="mono" style="border: 1px solid #121110; padding: 12px 14px">Jump to preview ↓</a>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px; padding: 32px clamp(18px, 4vw, 56px) 88px">
+
+<form style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 30px">
+<h1 class="disp" style="font-size: clamp(40px, 4.6vw, 64px)">Make it <span class="it">yours.</span></h1>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="sb-name" style="font-size: 15px; font-weight: 600">Brand name</label>
+<input id="sb-name" value="{{name}}" onChange="{{setName}}" maxLength="24">
+<span class="mono" style="color: #665F56; font-size: 11px; text-transform: none; letter-spacing: 0.04em">Store link: ọjà/brands/{{slug}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="sb-tag" style="font-size: 15px; font-weight: 600">Tagline</label>
+<input id="sb-tag" value="{{tagline}}" onChange="{{setTagline}}" maxLength="48">
+<span class="mono" style="color: #665F56; font-size: 11px">{{tagLeft}} characters left</span>
+</div>
+
+<fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px">Typeface</legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{pairings}}" as="p" hint-placeholder-count="6">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 10px 12px; border: {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; text-align: left">
+<span style="font-family: {{p.family}}; font-weight: {{p.weight}}; letter-spacing: {{p.tracking}}; font-size: 22px; line-height: 1">{{p.sample}}</span>
+<span class="mono" style="font-size: 10px">{{p.label}}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px">Colour</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{accents}}" as="c" hint-placeholder-count="7">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" aria-label="{{c.label}}" style="width: 48px; height: 48px; background: {{c.hex}}; border: 1px solid #CFC8BB; box-shadow: {{c.ring}}"></button>
+</sc-for>
+</div>
+<span style="font-size: 15px; font-weight: 600; margin-top: 8px">Text colour</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{texts}}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" aria-label="{{t.label}}" style="width: 48px; height: 48px; background: {{t.hex}}; border: 1px solid #CFC8BB; box-shadow: {{t.ring}}"></button>
+</sc-for>
+</div>
+<div role="status" style="display: flex; align-items: flex-start; gap: 10px; padding: 14px; background: {{checkBg}}; color: {{checkFg}}; font-size: 15px; line-height: 1.45"><span class="mono" style="color: inherit">{{checkLabel}}</span><span>{{checkText}}</span></div>
+</fieldset>
+
+<fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px">Banner photo</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{banners}}" as="b" hint-placeholder-count="3">
+<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" aria-label="{{b.label}}" style="padding: 4px; border: none; background: {{b.frame}}"><img src="{{b.src}}" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #E4DED2"></button>
+</sc-for>
+</div>
+<span class="mono" style="color: #665F56; font-size: 11px">Upload a wide photo, at least 1600 px. Ọjà crops and resizes it.</span>
+</fieldset>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="sb-story" style="font-size: 15px; font-weight: 600">Brand story</label>
+<textarea id="sb-story" rows="4" value="{{story}}" onChange="{{setStory}}" maxLength="320"></textarea>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #CFC8BB; padding-top: 24px">
+<button type="button" onClick="{{save}}" disabled="{{saveBlocked}}" class="mono" style="min-height: 58px; border: 1px solid #121110; background: {{saveBg}}; color: {{saveFg}}; font-size: 13px; cursor: {{saveCursor}}">{{saveLabel}}</button>
+<span role="status" class="mono" style="color: #1F6F6B; min-height: 16px">{{savedNote}}</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3A3631">Changes to a live store show straight away. A new name or store link goes to Ọjà for a quick check first.</span>
+</div>
+</form>
+
+<section id="preview" aria-label="Live preview of your brand page" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<span class="mono" style="color: #665F56">Live preview · your brand page</span>
+<div style="border: 1px solid #CFC8BB; background: #F4F1EA">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 56px; padding: 0 20px; border-bottom: 1px solid #CFC8BB"><span class="wm" style="font-size: 24px">Ọjà</span><span class="mono" style="background: #121110; color: #F4F1EA; padding: 8px 10px; font-size: 10px">Bag (0)</span></div>
+<div style="margin: 16px; background: {{accent}}; color: {{ink}}; display: flex; flex-wrap: wrap; align-items: stretch; min-height: 420px; box-shadow: {{lightEdge}}">
+<div style="flex: 1 1 280px; min-width: 0; padding: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+<span class="mono" style="color: inherit; font-size: 11px">{{tagline}} · Lagos</span>
+<span style="font-family: {{fontFamily}}; font-weight: {{fontWeight}}; letter-spacing: {{fontTracking}}; font-size: {{nameSize}}; line-height: 0.86; overflow-wrap: anywhere">{{displayName}}</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 380px">{{story}}</p>
+</div>
+<div style="flex: 1 1 240px; min-width: 0; min-height: 300px; position: relative"><img src="{{bannerSrc}}" alt="{{bannerAlt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 8px 16px 24px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="position: relative"><img src="../public/images/products/olokun-wrap-dress.webp" alt="Indigo wrap dress on a dress form." style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"><span style="position: absolute; top: 10px; left: 10px; background: {{accent}}; color: {{ink}}; padding: 5px 8px; font-family: {{fontFamily}}; font-weight: {{fontWeight}}; letter-spacing: {{fontTracking}}; font-size: 13px; line-height: 1">{{chipName}}</span></div><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600"><span>Wrap dress</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 13px">₦95,000</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="position: relative"><img src="../public/images/products/aso-oke-gele.webp" alt="Folded wine-red aso-oke cloth with gold stripes." style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"><span style="position: absolute; top: 10px; left: 10px; background: {{accent}}; color: {{ink}}; padding: 5px 8px; font-family: {{fontFamily}}; font-weight: {{fontWeight}}; letter-spacing: {{fontTracking}}; font-size: 13px; line-height: 1">{{chipName}}</span></div><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600"><span>Headwrap</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 13px">₦41,000</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="position: relative"><img src="../public/images/products/oshodi-hoodie.webp" alt="Black hoodie with reflective stripes on a yellow background." style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"><span style="position: absolute; top: 10px; left: 10px; background: {{accent}}; color: {{ink}}; padding: 5px 8px; font-family: {{fontFamily}}; font-weight: {{fontWeight}}; letter-spacing: {{fontTracking}}; font-size: 13px; line-height: 1">{{chipName}}</span></div><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600"><span>Wrap top</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 13px">₦48,000</span></div></div>
+</div>
+</div>
+<span style="font-size: 14px; color: #665F56">The bag, checkout and footer always stay in Ọjà's own black and stone.</span>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      name: 'Àdùnní',
+      tagline: 'Hand-cut adire for everyday',
+      story: 'Àdùnní cuts hand-dyed adire into clean shapes you can wear to work and to the party after. Every piece is dyed in small batches, so no two are quite the same.',
+      pairing: 1, accent: 0, text: 0, banner: 0, saved: false
+    };
+  }
+  luminance(hex) {
+    const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  contrast(a, b) {
+    const la = this.luminance(a), lb = this.luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  renderVals() {
+    const s = this.state;
+    const PAIRINGS = [
+      { label: 'Condensed', family: "'Big Shoulders Display', sans-serif", weight: 900, tracking: '0.04em', caseFn: 'upper' },
+      { label: 'Serif', family: "'Cormorant Garamond', serif", weight: 500, tracking: '0', caseFn: 'none' },
+      { label: 'Soft serif', family: 'Fraunces, serif', weight: 400, tracking: '-0.03em', caseFn: 'lower' },
+      { label: 'Didone', family: "'Bodoni Moda', serif", weight: 400, tracking: '0.3em', caseFn: 'upper' },
+      { label: 'Display serif', family: "'DM Serif Display', serif", weight: 400, tracking: '0', caseFn: 'none' },
+      { label: 'Grotesk', family: "'Space Grotesk', sans-serif", weight: 600, tracking: '0', caseFn: 'lower' }
+    ];
+    const ACCENTS = [['#2F3B1F', 'Olive'], ['#C8102E', 'Red'], ['#F2D7C9', 'Blush'], ['#121110', 'Black'], ['#5B2A86', 'Purple'], ['#E8C66A', 'Gold'], ['#0F5257', 'Teal']];
+    const TEXTS = [['#EDE6D3', 'Cream'], ['#121110', 'Ink'], ['#E8C66A', 'Gold'], ['#3B1E14', 'Brown']];
+    const BANNERS = [
+      ['../public/images/products/cover-story.webp', 'A woman in an indigo wrap dress walking through a market.'],
+      ['../public/images/products/olokun-wrap-dress.webp', 'Indigo wrap dress on a dress form.'],
+      ['../public/images/products/aso-oke-gele.webp', 'Folded wine-red aso-oke cloth.']
+    ];
+    const cased = (text, fn) => (fn === 'upper' ? text.toUpperCase() : fn === 'lower' ? text.toLowerCase() : text);
+    // Selection is drawn inside the button (an inset ring, or a frame round a banner), so the
+    // stylesheet's focus outline, drawn outside it, always looks different from selection.
+    const ring = (on) => (on ? 'inset 0 0 0 3px #F4F1EA, inset 0 0 0 6px #121110' : 'none');
+    const frame = (on) => (on ? '#121110' : 'transparent');
+    const p = PAIRINGS[s.pairing];
+    const accent = ACCENTS[s.accent][0];
+    const ink = TEXTS[s.text][0];
+    const ratio = this.contrast(accent, ink);
+    const passes = ratio >= 4.5;
+    const name = s.name.trim() || 'Your brand';
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'your-brand';
+    const display = cased(name, p.caseFn);
+    const nameSize = display.length > 12 ? 'clamp(48px, 6vw, 84px)' : 'clamp(64px, 9vw, 128px)';
+    return {
+      name: s.name, tagline: s.tagline, story: s.story, slug,
+      tagLeft: 48 - s.tagline.length,
+      setName: (e) => this.setState({ name: e.target.value, saved: false }),
+      setTagline: (e) => this.setState({ tagline: e.target.value, saved: false }),
+      setStory: (e) => this.setState({ story: e.target.value, saved: false }),
+      pairings: PAIRINGS.map((q, i) => ({
+        label: q.label, family: q.family, weight: q.weight, tracking: q.tracking,
+        sample: cased('Àdùnní', q.caseFn),
+        pressed: i === s.pairing ? 'true' : 'false',
+        border: i === s.pairing ? '2px solid #121110' : '1px solid #CFC8BB',
+        bg: i === s.pairing ? '#121110' : '#FBFAF6',
+        fg: i === s.pairing ? '#F4F1EA' : '#121110',
+        pick: () => this.setState({ pairing: i, saved: false })
+      })),
+      accents: ACCENTS.map(([hex, label], i) => ({ hex, label: label + ' background', pressed: i === s.accent ? 'true' : 'false', ring: ring(i === s.accent), pick: () => this.setState({ accent: i, saved: false }) })),
+      texts: TEXTS.map(([hex, label], i) => ({ hex, label: label + ' text', pressed: i === s.text ? 'true' : 'false', ring: ring(i === s.text), pick: () => this.setState({ text: i, saved: false }) })),
+      banners: BANNERS.map(([src, label], i) => ({ src, label, pressed: i === s.banner ? 'true' : 'false', frame: frame(i === s.banner), pick: () => this.setState({ banner: i, saved: false }) })),
+      checkLabel: passes ? 'Easy to read' : 'Hard to read',
+      checkText: passes
+        ? 'This pair reads well on phones in bright light (contrast ' + ratio.toFixed(1) + ' to 1).'
+        : 'Shoppers would struggle to read this pair (contrast ' + ratio.toFixed(1) + ' to 1). Pick another text colour to save.',
+      checkBg: passes ? '#E4DED2' : '#9E2B2B',
+      checkFg: passes ? '#121110' : '#F4F1EA',
+      accent, ink,
+      lightEdge: this.luminance(accent) > 0.6 ? 'inset 0 0 0 1px #CFC8BB' : 'none',
+      fontFamily: p.family, fontWeight: p.weight, fontTracking: p.tracking,
+      displayName: display, chipName: display, nameSize,
+      bannerSrc: BANNERS[s.banner][0], bannerAlt: BANNERS[s.banner][1],
+      saveBlocked: !passes,
+      save: () => { if (passes) this.setState({ saved: true }); },
+      savedNote: s.saved ? 'Saved ✓ · your store shows the new look' : '',
+      saveLabel: passes ? 'Save changes' : 'Pick a readable pair to save',
+      saveBg: passes ? '#121110' : 'transparent',
+      saveFg: passes ? '#F4F1EA' : '#665F56',
+      saveCursor: passes ? 'pointer' : 'not-allowed'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ email is sent through **Mailgun**. It must be a real, usable shop, not a demo.
 | `ARCHITECTURE.md` | Before writing code. Structure, data model, API contract, payment and email flows, deployment. |
 | `STYLE.md` | Before writing code. Code conventions. |
 | `TASTE.md` | Before any UI work. Look, feel, copy and the brand-kit rules. |
-| `design/*.html` | Before building a screen. These are the approved mockups. Match them. |
+| `design/*.html` | Before building a screen. These are the approved mockups. Match them. The seller screens (`OjaSell`, `OjaStudio`, `OjaStoreBuilder`) are proposals until the owner approves them. |
 
 If the docs conflict, `PRD.md` wins on *what* to build, `ARCHITECTURE.md` on
 *how*, and `design/` on *how it looks*. If a decision changes, update the doc in
