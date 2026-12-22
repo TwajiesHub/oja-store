@@ -146,6 +146,11 @@ Level Security is on, with no public policies).
 More detail is in [`ARCHITECTURE.md`](ARCHITECTURE.md), the product rules in [`PRD.md`](PRD.md), and
 the look and copy rules in [`TASTE.md`](TASTE.md).
 
+## Getting ready for real sellers
+
+The seller plan's first milestone adds guards so test work can't touch live money:
+see [docs/SELLERS-M1-SAFE-GROUND.md](docs/SELLERS-M1-SAFE-GROUND.md).
+
 ## Run it locally
 
 You need Python 3.12 or newer and Node 20 or newer. These commands are for Windows PowerShell.

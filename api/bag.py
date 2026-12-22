@@ -12,6 +12,7 @@ from api.db import get_session
 from api.models import BagItem, Brand, Product, Variant, utc_now
 from api.pricing import MAX_QUANTITY, free_delivery_remaining_kobo
 from api.schemas import BagItemIn, BagItemQuantity, BagQuote, BagQuoteLine, BagQuoteRequest
+from api.visibility import brand_on_sale
 
 router = APIRouter(prefix="/api/bag")
 
@@ -25,12 +26,12 @@ def merge_requested(request: BagQuoteRequest) -> dict[int, int]:
 
 
 def purchasable_variants(session: Session, variant_ids: list[int]) -> dict[int, tuple[Variant, Product, Brand]]:
-    """Variants that can be sold right now: the variant, its product and its brand are all active."""
+    """Variants that can be sold right now: the variant, its product and its brand are all on sale."""
     rows = session.exec(
         select(Variant, Product, Brand)
         .join(Product, Product.id == Variant.product_id)
         .join(Brand, Brand.id == Product.brand_id)
-        .where(Variant.id.in_(variant_ids), Variant.is_active, Product.is_active, Brand.is_active)
+        .where(Variant.id.in_(variant_ids), Variant.is_active, Product.is_active, brand_on_sale())
     ).all()
     return {variant.id: (variant, product, brand) for variant, product, brand in rows}
 

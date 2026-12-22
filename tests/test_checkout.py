@@ -349,3 +349,17 @@ def test_pay_again_when_paystack_is_down_is_502_and_keeps_the_attempt_count(clie
 
     assert response.status_code == 502
     assert orders(seeded)[0].payment_attempts == 1
+
+
+def test_pay_again_when_a_product_is_no_longer_sold_is_409(client, seeded, auth, fake_paystack, cap):
+    put_bag(client, auth, [(cap, 1)])
+    checkout(client, auth)
+    variant = seeded.get(Variant, cap)
+    variant.is_active = False
+    seeded.add(variant)
+    seeded.commit()
+
+    response = client.post("/api/orders/OJA-10001/pay", headers=auth())
+
+    assert response.status_code == 409
+    assert len(fake_paystack.initialized) == 1

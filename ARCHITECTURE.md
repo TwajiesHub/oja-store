@@ -106,7 +106,9 @@ Names match what is set in Vercel. `.env.example` lists them with no values.
 | `SUPABASE_JWKS_URL` | No | Server | `<SUPABASE_URL>/auth/v1/.well-known/jwks.json` |
 | `DATABASE_URL` | **Yes** | Server | Transaction pooler (6543) on Vercel; defaults to `sqlite:///./oja.db` locally |
 | `DATABASE_URL_SESSION` | **Yes** | Scripts only | Session pooler (5432). Used by `python -m scripts.init_db --supabase`; never set on Vercel |
-| `PAYSTACK_SECRET_KEY` | **Yes** | Server | `sk_test_…`, also the webhook signing key |
+| `PAYSTACK_SECRET_KEY` | **Yes** | Server | `sk_test_…`, also the webhook signing key. A `sk_live_…` key is ignored unless `VERCEL_ENV` is `production` (`config.usable_paystack_key`) |
+| `HIDE_DEMO_BRANDS` | No | Server | `true` hides the six made-up brands from the catalogue, edits, bag and checkout (`api/visibility.py`). Off unless set |
+| `VERCEL_ENV` | No | Server | Set by Vercel: `production`, `preview` or `development` |
 | `MAILGUN_API_KEY` | **Yes** | Server | Domain sending key |
 | `MAILGUN_DOMAIN` | No | Server | `sandbox….mailgun.org` for now |
 | `MAILGUN_API_BASE` | No | Server | `https://api.mailgun.net` (US region) |
@@ -280,8 +282,11 @@ most mail clients.
 ```
 
   Static files are served before rewrites, so the second rule only catches SPA routes.
-- Previews and production share the Supabase database. Don't seed or test
-  destructively on previews.
+- Previews and production share the Supabase database until the preview project from
+  `docs/SELLERS-M1-SAFE-GROUND.md` exists; then Preview's `DATABASE_URL` and Supabase
+  variables point at it. Until then, don't seed or test destructively on previews.
+- `GET /api/health` reports `environment`, `payments` (`test`, `live`, `off`) and
+  `demo_brands` (`shown`, `hidden`) so each deployment's setup can be checked.
 - FastAPI's interactive pages (`/docs`, `/redoc`, `/openapi.json`) are switched off on Vercel
   (`create_app(public_docs=False)` when `VERCEL` is set) and on locally.
 - Paystack's webhook URL points at production only. Previews and localhost rely
