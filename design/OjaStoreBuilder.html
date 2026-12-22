@@ -86,7 +86,7 @@ input:focus,textarea:focus{border-color:#121110}
 <legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 12px">Banner photo</legend>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{banners}}" as="b" hint-placeholder-count="3">
-<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" aria-label="{{b.label}}" style="padding: 0; border: none; background: #E4DED2; box-shadow: {{b.ring}}"><img src="{{b.src}}" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"></button>
+<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" aria-label="{{b.label}}" style="padding: 4px; border: none; background: {{b.frame}}"><img src="{{b.src}}" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #E4DED2"></button>
 </sc-for>
 </div>
 <span class="mono" style="color: #665F56; font-size: 11px">Upload a wide photo, at least 1600 px. Ọjà crops and resizes it.</span>
@@ -166,8 +166,10 @@ class Component extends DCLogic {
       ['../public/images/products/aso-oke-gele.webp', 'Folded wine-red aso-oke cloth.']
     ];
     const cased = (text, fn) => (fn === 'upper' ? text.toUpperCase() : fn === 'lower' ? text.toLowerCase() : text);
-    // A spread ring, not an outline, so the stylesheet's focus outline still shows on every swatch.
-    const ring = (on) => (on ? '0 0 0 3px #F4F1EA, 0 0 0 5px #121110' : 'none');
+    // Selection is drawn inside the button (an inset ring, or a frame round a banner), so the
+    // stylesheet's focus outline, drawn outside it, always looks different from selection.
+    const ring = (on) => (on ? 'inset 0 0 0 3px #F4F1EA, inset 0 0 0 6px #121110' : 'none');
+    const frame = (on) => (on ? '#121110' : 'transparent');
     const p = PAIRINGS[s.pairing];
     const accent = ACCENTS[s.accent][0];
     const ink = TEXTS[s.text][0];
@@ -194,7 +196,7 @@ class Component extends DCLogic {
       })),
       accents: ACCENTS.map(([hex, label], i) => ({ hex, label: label + ' background', pressed: i === s.accent ? 'true' : 'false', ring: ring(i === s.accent), pick: () => this.setState({ accent: i, saved: false }) })),
       texts: TEXTS.map(([hex, label], i) => ({ hex, label: label + ' text', pressed: i === s.text ? 'true' : 'false', ring: ring(i === s.text), pick: () => this.setState({ text: i, saved: false }) })),
-      banners: BANNERS.map(([src, label], i) => ({ src, label, pressed: i === s.banner ? 'true' : 'false', ring: ring(i === s.banner), pick: () => this.setState({ banner: i, saved: false }) })),
+      banners: BANNERS.map(([src, label], i) => ({ src, label, pressed: i === s.banner ? 'true' : 'false', frame: frame(i === s.banner), pick: () => this.setState({ banner: i, saved: false }) })),
       checkLabel: passes ? 'Easy to read' : 'Hard to read',
       checkText: passes
         ? 'This pair reads well on phones in bright light (contrast ' + ratio.toFixed(1) + ' to 1).'
