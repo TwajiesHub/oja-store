@@ -146,9 +146,15 @@ def pay_order_again(number: str, user: AuthUser = Depends(current_user),
     if order.status != "pending_payment":
         raise HTTPException(status_code=409, detail=f"Order {number} is already {order.status.replace('_', ' ')}")
 
-    for item in session.exec(select(OrderItem).where(OrderItem.order_id == order.id)).all():
-        variant = session.get(Variant, item.variant_id)
-        problem = stock_problem(item.product_name, item.variant_label, variant.stock if variant else 0, item.quantity)
+    items = session.exec(select(OrderItem).where(OrderItem.order_id == order.id)).all()
+    # Same rule as checkout: an item whose product or brand has left the shop (a hidden demo
+    # brand included) can't be paid for, even on an order made before it left.
+    on_sale = purchasable_variants(session, [item.variant_id for item in items])
+    for item in items:
+        if item.variant_id not in on_sale:
+            raise HTTPException(status_code=409, detail=f"{item.product_name} is no longer sold, so order {number} can't be paid.")
+        variant = on_sale[item.variant_id][0]
+        problem = stock_problem(item.product_name, item.variant_label, variant.stock, item.quantity)
         if problem:
             raise HTTPException(status_code=409, detail=problem)
 

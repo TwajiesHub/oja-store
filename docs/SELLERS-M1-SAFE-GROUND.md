@@ -9,7 +9,7 @@ can do in Supabase, Vercel, Paystack and Mailgun.
 | Guard | How it works | Where |
 | --- | --- | --- |
 | Live key only on production | A `sk_live_` key is ignored unless Vercel says the deployment is `production` (`VERCEL_ENV`). On a preview or a laptop a live key turns payments off instead of charging anyone. | `api/config.py` |
-| Demo brands can be hidden | `HIDE_DEMO_BRANDS=true` takes the six made-up brands off the brand list, brand pages, products, edits, the bag and checkout. Nothing is deleted; turning it off brings them back. Edits keep only pieces from brands on sale and disappear when none are left. | `api/visibility.py` |
+| Demo brands can be hidden | `HIDE_DEMO_BRANDS=true` takes the six made-up brands off the brand list, brand pages, products, edits, the bag and checkout. The brands, products and past orders stay in the database, and turning it off brings them back. Shoppers' saved bags drop hidden items the next time they load, as they do for any product that stops being sold. Edits keep only pieces from brands on sale and disappear when none are left. | `api/visibility.py` |
 | A setup check anyone can read | `GET /api/health` now also reports `environment` (`production`, `preview`, `local`), `payments` (`test`, `live`, `off`) and `demo_brands` (`shown`, `hidden`). It never shows a key or an address. | `api/index.py` |
 
 ## Steps for the owner
@@ -40,6 +40,8 @@ Do these in order. Nothing here needs a code change.
 4. **Hide the demo brands** when real brands are ready, by setting `HIDE_DEMO_BRANDS=true`
    in Vercel for Production (and Preview, to test it first). Not before: the shop would be
    empty until sellers exist.
+   The home page copy still talks about six brands, so it needs new words at the same time;
+   the cover story's caption and its Owambe link already hide themselves when that edit is gone.
 
 ## How to check it worked
 

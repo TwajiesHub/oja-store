@@ -1,8 +1,9 @@
 """Which brands the shop shows and sells.
 
 The six launch brands in scripts/seed_data.py are made up. Before real payments they are
-hidden, not deleted: past orders and the demo stay intact, and turning HIDE_DEMO_BRANDS off
-brings them back. Every catalogue, bag and checkout query asks `brand_on_sale()` instead of
+hidden, not deleted: the brands, products and past orders stay in the database, and turning
+HIDE_DEMO_BRANDS off brings them back. Like an inactive product, a hidden demo item is cleared
+from shoppers' saved bags the next time they load them, so nobody keeps a line they can't buy. Every catalogue, bag and checkout query asks `brand_on_sale()` instead of
 checking `Brand.is_active` on its own, so the flag can't be missed in one place.
 """
 from sqlalchemy import and_

@@ -112,3 +112,24 @@ def test_demo_brands_show_when_the_flag_is_off(client, seeded):
 
 def test_health_reports_hidden_demo_brands(client, hide_demo):
     assert client.get("/api/health").json()["demo_brands"] == "hidden"
+
+
+def test_paying_again_for_an_order_with_hidden_demo_items_is_409(client, seeded, auth, fake_paystack, monkeypatch):
+    hoodie = variant_of(seeded, "oshodi-hoodie")
+    put_bag(client, auth, [(hoodie.id, 1)])
+    order_number = checkout(client, auth).json()["order_number"]
+    monkeypatch.setattr(config, "HIDE_DEMO_BRANDS", True)
+
+    response = client.post(f"/api/orders/{order_number}/pay", headers=auth())
+
+    assert response.status_code == 409
+    assert "no longer sold" in response.json()["detail"]
+    assert len(fake_paystack.initialized) == 1  # only the first attempt, from checkout
+
+
+def test_paying_again_for_an_order_from_a_brand_on_sale_still_works(client, seeded, auth, fake_paystack, hide_demo):
+    clutch = variant_of(seeded, "kano-leather-clutch")
+    put_bag(client, auth, [(clutch.id, 1)])
+    order_number = checkout(client, auth).json()["order_number"]
+
+    assert client.post(f"/api/orders/{order_number}/pay", headers=auth()).status_code == 200

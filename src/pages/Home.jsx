@@ -10,6 +10,7 @@ import useApi from '../hooks/useApi.js'
 import usePageTitle from '../hooks/usePageTitle.js'
 
 const NEW_IN_COUNT = 4
+const COVER_EDIT_SLUG = 'owambe'
 
 // One featured product from each of the first few brands, so "New in" shows variety.
 function pickArrivals(featured) {
@@ -49,7 +50,7 @@ function CategoryRows({ products }) {
   ))
 }
 
-function Hero() {
+function Hero({ showLook }) {
   return (
     <section className="hero">
       <span className="hero__eyebrow label">A market for made-in-Nigeria · Lagos</span>
@@ -82,12 +83,16 @@ function Hero() {
           height="1152"
           decoding="async"
         />
-        <span className="cover-story__caption editorial">
-          Wearing Elú,
-          <br />
-          Ivie and Kofa
-        </span>
-        <Link to="/edits/owambe" className="cover-story__link label text-link only-desktop">Shop the look ↗</Link>
+        {showLook && (
+          <>
+            <span className="cover-story__caption editorial">
+              Wearing Elú,
+              <br />
+              Ivie and Kofa
+            </span>
+            <Link to={`/edits/${COVER_EDIT_SLUG}`} className="cover-story__link label text-link only-desktop">Shop the look ↗</Link>
+          </>
+        )}
       </div>
     </section>
   )
@@ -105,10 +110,13 @@ export default function Home() {
     return <ErrorState page onRetry={() => requests.forEach((r) => r.error && r.reload())} />
   }
   const loading = requests.some((r) => r.loading)
+  // The cover look is the Owambe edit. When demo brands are hidden that edit is gone, so the
+  // caption and link go with it rather than lead to a missing page.
+  const showCoverLook = !loading && edits.data.some((edit) => edit.slug === COVER_EDIT_SLUG)
 
   return (
     <div className="home">
-      <Hero />
+      <Hero showLook={showCoverLook} />
 
       <section className="home-section home-section--ruled">
         <div className="home-section__head">
